@@ -1,14 +1,15 @@
 
-name: CS Brasil Conecta - Android APK
+name: Gerar APK
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   build:
+    name: Compilar CS Brasil Conecta
     runs-on: ubuntu-latest
 
     steps:
@@ -21,13 +22,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Instalar componentes do Android
+        run: |
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+
+      - name: Dar permissão ao Gradle
+        run: chmod +x gradlew || true
 
       - name: Compilar APK
         run: gradle assembleDebug
@@ -36,4 +41,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: CS-Brasil-Conecta-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
